@@ -33,7 +33,12 @@ jobs:
 
       - run: npm ci
 
+      # The data loads from Cloudflare R2 (see scripts/upload_data.ps1), so it's left out of Pages.
       - run: npm run build
+        env:
+          VITE_DATA_URL: https://conflict-explorer-data.peteratwoodmaps.com/2026-11/
+
+      - run: rm -r dist/data
 
       - uses: actions/configure-pages@v5
 

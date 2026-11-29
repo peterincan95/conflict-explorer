@@ -1,4 +1,4 @@
-import type { Basemap, EventData, LineCounts, MapLabel, Meta } from "./data";
+import { DATA_URL, type Basemap, type EventData, type LineCounts, type MapLabel, type Meta } from "./data";
 import { GRID_MAX } from "./selection";
 
 /** A key event as views.json holds it, from the view's CSV. */
@@ -55,7 +55,7 @@ export interface ProjectedView {
 let views: Promise<ConflictView[]> | null = null;
 
 export function loadViews(): Promise<ConflictView[]> {
-  views ??= fetch(`${import.meta.env.BASE_URL}data/views.json`)
+  views ??= fetch(`${DATA_URL}views.json`)
     .then((response) => {
       if (!response.ok) throw new Error(`Could not load views.json (${response.status})`);
       return response.json() as Promise<{ views: ConflictView[] }>;
