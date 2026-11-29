@@ -102,8 +102,11 @@ export interface EventData {
   attrs: Attributes;
 }
 
+// The live site loads its data from Cloudflare R2; local builds use the copy in public/data.
+export const DATA_URL = import.meta.env.VITE_DATA_URL || `${import.meta.env.BASE_URL}data/`;
+
 async function fetchOk(path: string): Promise<Response> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  const response = await fetch(`${DATA_URL}${path}`);
   if (!response.ok || !response.body) {
     throw new Error(`Could not load ${path} (${response.status})`);
   }

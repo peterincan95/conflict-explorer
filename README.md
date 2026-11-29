@@ -54,3 +54,13 @@ The conflict views come from `focus-events/<view>.csv`, one file of key events p
 ```bash
 python scripts/build_views.py
 ```
+
+## Hosting the data
+
+The live site loads `public/data` from Cloudflare R2 instead of GitHub Pages, which keeps it under Pages' monthly traffic limit. The deploy workflow sets `VITE_DATA_URL` to the bucket's folder and leaves the data out of the Pages upload. Local builds without that setting load the copy in `public/data`.
+
+After changing the data, upload it to a new folder (needs a one-time `npx wrangler login`), then point `VITE_DATA_URL` in `.github/workflows/deploy-pages.yml` at that folder:
+
+```powershell
+.\scripts\upload_data.ps1 -Bucket conflict-explorer-data -Version <new folder name>
+```
