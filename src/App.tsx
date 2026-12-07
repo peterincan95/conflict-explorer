@@ -517,11 +517,14 @@ function Explorer({ data, projected, views, onViewChange, isInfoOpen, onInfoOpen
             <strong>{fatalityCount}</strong> {COPY.fatalities}
           </p>
         </div>
-        <p className="credit">
-          <a href={COPY.credit.href} target="_blank" rel="noreferrer">
-            {COPY.credit.text}
-          </a>
-        </p>
+        <div className="credits">
+          <p className="credit">{COPY.author}</p>
+          <p className="credit">
+            <a href={COPY.credit.href} target="_blank" rel="noreferrer">
+              {COPY.credit.text}
+            </a>
+          </p>
+        </div>
       </header>
 
       <section

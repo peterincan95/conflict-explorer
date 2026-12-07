@@ -12,6 +12,7 @@ export const COPY = {
     show: "Show filters",
     hide: "Hide filters",
   },
+  author: "Peter Atwood, 2026",
   credit: {
     text: "Data: UCDP Georeferenced Event Dataset (GED) v26.1",
     href: "https://ucdp.uu.se/",
