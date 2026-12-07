@@ -371,6 +371,12 @@ body,
   line-height: 1.25;
 }
 
+.credits {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
 .credit {
   margin: 0;
   color: var(--text-muted);
