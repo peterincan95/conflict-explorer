@@ -421,25 +421,29 @@ function Explorer({ data, projected, views, onViewChange, isInfoOpen, onInfoOpen
     [keyEvents, dayWindow, monthOf],
   );
 
-  // A new filter zooms the map and the timeline to its events, and clearing every filter
-  // zooms back out. The first render is the default view already.
+  // A new filter zooms the map and the timeline to its events. Clearing a filter leaves the
+  // map, the timeline and its date range where they are. The first render is the default
+  // view already.
   // A new conflict or actor filter also sets the date range to the months its events
-  // span, so the subtitle and timeline show its timespan; clearing both resets it.
+  // span, so the subtitle and timeline show its timespan.
   const hasZoomed = useRef(false);
   const lastPicked = useRef({ conflict: filters.conflict.id, actor: filters.actor.id });
+  const wasSet = useRef<boolean[]>([]);
   useEffect(() => {
+    const isSet = [filters.location, filters.actor, filters.conflict, filters.type].map((f) => !isAll(f));
+    const isCleared = isSet.some((set, index) => !set && wasSet.current[index]);
+    wasSet.current = isSet;
     if (!hasZoomed.current) {
       hasZoomed.current = true;
       return;
     }
-    const isUnfiltered = [filters.location, filters.actor, filters.conflict, filters.type].every(isAll);
-    const bounds = isUnfiltered ? null : filteredBounds(data, filtered.visible, filtered.count);
-    mapView.current?.fitTo(bounds);
-    const days = isUnfiltered ? null : filteredDays(data, filtered.visible);
-
     const { conflict, actor } = filters;
     const isNewPick = conflict.id !== lastPicked.current.conflict || actor.id !== lastPicked.current.actor;
     lastPicked.current = { conflict: conflict.id, actor: actor.id };
+    if (isCleared || !isSet.includes(true)) return;
+
+    mapView.current?.fitTo(filteredBounds(data, filtered.visible, filtered.count));
+    const days = filteredDays(data, filtered.visible);
     if (isNewPick && projected) {
       // A conflict view's range keeps its span, and moves to where the pick starts.
       if (!isAll(conflict) || !isAll(actor)) {
@@ -447,15 +451,11 @@ function Explorer({ data, projected, views, onViewChange, isInfoOpen, onInfoOpen
         const month = Math.min(Math.max(first, monthBounds[0]), monthBounds[1] - VIEW_SPAN_MONTHS);
         setRange([month, month + VIEW_SPAN_MONTHS]);
       }
-    } else if (isNewPick) {
-      if (isAll(conflict) && isAll(actor)) setRange(fullRange);
-      else if (days) setRange([monthOf[days.from]!, monthOf[days.to - 1]! + 1]);
+    } else if (isNewPick && (!isAll(conflict) || !isAll(actor)) && days) {
+      setRange([monthOf[days.from]!, monthOf[days.to - 1]! + 1]);
     }
 
-    if (!days) {
-      setTimelineView(fullView);
-      return;
-    }
+    if (!days) return;
     const [first, final] = fullView;
     const from = Math.max(days.from, first);
     const to = Math.min(days.to, final);
@@ -517,11 +517,14 @@ function Explorer({ data, projected, views, onViewChange, isInfoOpen, onInfoOpen
             <strong>{fatalityCount}</strong> {COPY.fatalities}
           </p>
         </div>
-        <p className="credit">
-          <a href={COPY.credit.href} target="_blank" rel="noreferrer">
-            {COPY.credit.text}
-          </a>
-        </p>
+        <div className="credits">
+          <p className="credit">{COPY.author}</p>
+          <p className="credit">
+            <a href={COPY.credit.href} target="_blank" rel="noreferrer">
+              {COPY.credit.text}
+            </a>
+          </p>
+        </div>
       </header>
 
       <section
