@@ -63,6 +63,11 @@ COLUMNS = [
     "where_coordinates", "source_article", *DEATHS,
 ]
 EPOCH = pd.Timestamp("1989-01-01")
+# Dates UCDP has wrong, by event id: (date_start, date_end).
+DATE_FIXES = {
+    # Its source is dated 2022-08-20, and it's the conflict's only event before 2018.
+    447406: ("2022-08-20 00:00:00.000", "2022-08-20 00:00:00.000"),
+}
 PROVISIONAL = 1
 # Events per source citation file. About 500 KB a file, 150 KB gzipped.
 SOURCE_CHUNK = 4096
@@ -149,6 +154,11 @@ def main():
         raise ValueError("An event id appears in more than one source")
     for column in ["adm_1", "adm_2"]:
         events[column] = events[column].fillna("").str.strip()
+    for event_id, (date_start, date_end) in DATE_FIXES.items():
+        fixed = events["id"] == event_id
+        if fixed.sum() != 1:
+            raise ValueError(f"Date fix for event {event_id} matches {fixed.sum()} events")
+        events.loc[fixed, ["date_start", "date_end"]] = [date_start, date_end]
 
     start = pd.to_datetime(events["date_start"])
     end = pd.to_datetime(events["date_end"])
