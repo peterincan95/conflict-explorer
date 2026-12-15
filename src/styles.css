@@ -402,6 +402,11 @@ body,
   max-width: calc(100% - 2 * var(--panel-inset));
 }
 
+/* An open menu spreads over the map's buttons, popup and timeline, so it goes above them. */
+.filters-panel:has(.menu-panel) {
+  z-index: 4;
+}
+
 .filters-panel.collapsed {
   border-radius: 20px;
 }
